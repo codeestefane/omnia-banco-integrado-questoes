@@ -1,9 +1,14 @@
-from app.schemas.base import CamelMode
+from sqlmodel import SQLModel
 
-class Material(CamelMode):
-    id: int
+class MaterialBase(SQLModel):
     anoEscolar: str
     disciplina: str
     tema: str
     conteudo: str
     videoUrl: str = ""
+
+class MaterialCreate(MaterialBase):
+    pass
+
+class MaterialRead(MaterialBase):
+    id: int

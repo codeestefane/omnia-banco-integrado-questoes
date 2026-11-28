@@ -2,11 +2,12 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Depends
 
 from app.schemas.questao import Questao, GerarQuestoesRequest
-from app.services.materiais import buscar_material
+from app.crud.material import buscar_material_id
 from app.services.gemini import IAErro, IAIndisponivel, IACotaExcedida, QuantidadeErro, gerar_questoes
 
 from app.schemas.user import UserInDB
 from app.services.login import get_current_active_user
+from app.core.database import SessionDep
 
 router_questoes = APIRouter(
     tags=["Questões (IA)"],
@@ -14,8 +15,8 @@ router_questoes = APIRouter(
 )
 
 @router_questoes.post("/questoes", response_model=list[Questao])
-def gerar(material_id: int, dados: GerarQuestoesRequest):
-    material = buscar_material(material_id)
+def gerar(session: SessionDep, material_id: int, dados: GerarQuestoesRequest):
+    material = buscar_material_id(session, material_id)
     if material is None:
         raise HTTPException(status_code=404, detail="Material não encontrado!")
     try:

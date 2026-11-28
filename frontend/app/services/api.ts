@@ -101,8 +101,6 @@ export async function listarMateriais(): Promise<MaterialDidatico[] | null> {
 export async function buscarMaterialID(id: number){
   const token = localStorage.getItem("access_token");
 
-  console.log(token);
-
   const response = await fetch(`${API_URL}/materiais/${id}`, {
     method: "GET", 
     headers: {

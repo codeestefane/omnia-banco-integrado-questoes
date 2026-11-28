@@ -5,7 +5,7 @@ from google.genai import types
 from google.genai import errors as genai_errors
 
 from app.config import configuracao
-from app.schemas.material import Material
+from app.schemas.material import MaterialRead
 from app.schemas.questao import Dificuldade, Questao, QuestaoGerada
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ NIVEIS = {
     "Difícil": "perguntas que exigem inferência, aplicação em situação nova e raciocínio em etapas",
 }
 
-def montar_prompt(material: Material, dificuldade: Dificuldade, quantidade: int) -> str:
+def montar_prompt(material: MaterialRead, dificuldade: Dificuldade, quantidade: int) -> str:
     return f"""Você é um professor da educação básica brasileira.
                 Crie {quantidade} questões de múltipla escolha para estudantes do {material.anoEscolar}, 
                 baseadas EXCLUSIVAMENTE no material abaixo.
@@ -48,7 +48,7 @@ def montar_prompt(material: Material, dificuldade: Dificuldade, quantidade: int)
                 MATERIAL:
                 {material.conteudo}"""
 
-def gerar_questoes(material: Material, dificuldade: Dificuldade, quantidade: int):
+def gerar_questoes(material: MaterialRead, dificuldade: Dificuldade, quantidade: int):
     if not configuracao.gemini_api_key:
         raise IAIndisponivel("Chave da API não configurada!")
     if quantidade > 10 or quantidade < 1:
