@@ -9,10 +9,16 @@ from app.routers import cadastrar
 from app.routers import login 
 from app.routers import provas
 
+from app.core.database import create_db_and_tables
+
 app = FastAPI(
     title="Omnia API",
     description="API de apoio à educação básica com geração de questões por IA",
 )
+
+@app.on_event("startup")
+def on_startup():
+    create_db_and_tables()
 
 app.add_middleware(
     CORSMiddleware,

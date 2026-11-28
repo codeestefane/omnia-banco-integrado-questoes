@@ -1,6 +1,6 @@
 import { MaterialDidatico, QuestaoIA, Prova, ProvaResumo } from "../types";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export class SessaoExpiradaErro extends Error {
   constructor() {

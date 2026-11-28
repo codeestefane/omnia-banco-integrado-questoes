@@ -1,6 +1,6 @@
-from pydantic import BaseModel
+from sqlmodel import Field, SQLModel
 
-class UserBase(BaseModel):
+class UserBase(SQLModel):
     username: str
     email: str
     full_name: str | None = None

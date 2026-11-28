@@ -1,7 +1,9 @@
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from app.services.users import buscar_user_username
+from sqlmodel import Session
+
+from app.crud.user import buscar_user_username
 from app.services.autenticacao import verify_password, DUMMY_HASH
 
 import jwt
@@ -13,6 +15,7 @@ from app.schemas.user import UserInDB
 from app.schemas.autenticacao import TokenData, Token
 
 from app.config import configuracao
+from app.core.database import Session, SessionDep
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
@@ -22,8 +25,8 @@ class CredenciaisErro(Exception):
 class UserInativo(Exception):
     pass
 
-def authenticate_user(username: str, password: str):
-    user = buscar_user_username(username)
+def authenticate_user(username: str, password: str, session: Session):
+    user = buscar_user_username(session, username)
     if not user:
         verify_password(password, DUMMY_HASH)
         return False
@@ -41,7 +44,10 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     encoded_jwt = jwt.encode(to_encode, configuracao.secret_key, algorithm=configuracao.algorithm)
     return encoded_jwt
 
-async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+async def get_current_user(
+        token: Annotated[str, Depends(oauth2_scheme)],
+        session: SessionDep ):
+    
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Credenciais não podem ser validadas!",
@@ -57,7 +63,7 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
     except InvalidTokenError:
         raise credentials_exception
 
-    user = buscar_user_username(token_data.username)
+    user = buscar_user_username(session, token_data.username)
     if user is None:
         raise credentials_exception
     
