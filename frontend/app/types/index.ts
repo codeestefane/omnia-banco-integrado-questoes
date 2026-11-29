@@ -34,6 +34,7 @@ export type QuestaoIA = {
     alternativas: string[],
     correta: number,
     justificativa: string
+    ja_salva?: boolean
 }
 
 export type NiveisQuestionarioIA = {

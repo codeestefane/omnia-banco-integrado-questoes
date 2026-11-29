@@ -4,4 +4,6 @@ __pycache__/
 .github
 backend/.env
 backend/.venv
+backend/database.db
+backend/*.db
 .gitignore

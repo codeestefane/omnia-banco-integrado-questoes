@@ -152,7 +152,22 @@ export async function gerarQuestoes(
 }
 
 export async function listarProvasEnem(): Promise<ProvaResumo[]> {
-  const response = await fetch(`${API_URL}/provas/enem`);
+  const token = localStorage.getItem("access_token");
+
+  const response = await fetch(`${API_URL}/provas/enem`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    }
+  });
+
+  if (response.status === 401) {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user");
+    window.location.href = "/pages/login"; 
+    throw new Error("Sessão expirada. Faça login novamente.");
+  }
 
   if (!response.ok) {
     const erro = await response.json().catch(() => null);
@@ -166,13 +181,28 @@ export async function buscarProvaEnem(id: string): Promise<Prova | null> {
   const partes = id.match(/^enem-(\d{4})-(.+)$/);
   if (!partes) return null;
 
+  const token = localStorage.getItem("access_token");
+
   const [, ano, area] = partes;
 
   let response: Response;
   try{
-    response = await fetch(`${API_URL}/provas/enem/${ano}/${area}`);
+    response = await fetch(`${API_URL}/provas/enem/${ano}/${area}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    }
+  });
   } catch {
     throw new Error("Não foi possível conectar ao servidor. Tente novamente em instantes.");
+  }
+
+  if (response.status === 401) {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user");
+    window.location.href = "/pages/login"; 
+    throw new Error("Sessão expirada. Faça login novamente.");
   }
 
   if (response.status === 404) return null;
@@ -185,11 +215,25 @@ export async function buscarProvaEnem(id: string): Promise<Prova | null> {
 }
 
 export async function gerarSimuladoEnem(area: string, quantidade: number): Promise<Prova> {
+  const token = localStorage.getItem("access_token");
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/provas/enem/simulado?area=${area}&quantidade=${quantidade}`);
+    response = await fetch(`${API_URL}/provas/enem/simulado?area=${area}&quantidade=${quantidade}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    }
+  });
   } catch {
     throw new Error("Não foi possível conectar ao servidor. Tente novamente em instantes.");
+  }
+
+    if (response.status === 401) {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user");
+    window.location.href = "/pages/login"; 
+    throw new Error("Sessão expirada. Faça login novamente.");
   }
 
   if (!response.ok) {

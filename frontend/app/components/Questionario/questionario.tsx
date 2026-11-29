@@ -6,13 +6,14 @@ import { useState } from "react";
 import Button from "../Button/button";
 
 import './questionario.css'
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 
 type props = {questoes: QuestaoIA[], onFechar?: () => void};
 
 export default function Questionario({questoes, onFechar} : props){
     const [respostas, setRespostas] = useState<Record<number, number>>({});  
     const [verificado, setVerificado] = useState(false);
+    const algumaSalva = questoes.some((q) => q.ja_salva);
 
     const escolher = (indiceQuestao: number, indiceAlternativa: number) => {
         if (verificado) return;
@@ -38,6 +39,12 @@ export default function Questionario({questoes, onFechar} : props){
 
     return (
     <div className="questionario">
+        {algumaSalva && (
+            <div className="faixa">
+                Não foi possível gerar questões novas agora, então estamos exibindo
+                questões geradas anteriormente e salvas no banco de dados.
+            </div>
+        )}
         {questoes.map((q, i) => {
             const acertou = respostas[i] === q.correta;
             return (
@@ -66,7 +73,6 @@ export default function Questionario({questoes, onFechar} : props){
                                 )
                             })}
                         </div>
-                    <ToastContainer position="top-center"/>
                     </div>
 
                     {verificado && (

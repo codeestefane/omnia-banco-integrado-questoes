@@ -4,6 +4,7 @@ class Configuracao(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
     cors_origins: str = "http://localhost:3000"
+    database_url: str = "sqlite:///database.db"
 
     secret_key: str
     algorithm: str = "HS256"

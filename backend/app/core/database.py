@@ -1,9 +1,12 @@
 from typing import Annotated
-
 from fastapi import Depends
 from sqlmodel import SQLModel, create_engine, Session
 
-engine = create_engine("sqlite:///database.db")
+from app.config import configuracao
+
+url = configuracao.database_url
+connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=3600)
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
