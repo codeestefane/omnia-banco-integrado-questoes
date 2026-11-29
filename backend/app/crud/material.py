@@ -7,7 +7,7 @@ from app.models.material import Material
 from app.schemas.material import MaterialBase
 
 
-def adicionar_material(session: Session, novo_material: MaterialBase) -> bool:
+def adicionar_material(session: Session, novo_material: MaterialBase) -> Material:
     db_material = Material.model_validate(novo_material)
     session.add(db_material)
     session.commit()

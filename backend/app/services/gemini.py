@@ -3,10 +3,12 @@ import logging
 from google import genai
 from google.genai import types
 from google.genai import errors as genai_errors
+from sqlmodel import Session
 
 from app.config import configuracao
 from app.schemas.material import MaterialRead
-from app.schemas.questao import Dificuldade, Questao, QuestaoGerada
+from app.schemas.questao import Dificuldade, Questao, QuestaoCreate, QuestaoGerada
+from app.crud.questao import adicionar_questaoIA
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +50,7 @@ def montar_prompt(material: MaterialRead, dificuldade: Dificuldade, quantidade: 
                 MATERIAL:
                 {material.conteudo}"""
 
-def gerar_questoes(material: MaterialRead, dificuldade: Dificuldade, quantidade: int):
+def gerar_questoes(session: Session, material: MaterialRead, dificuldade: Dificuldade, quantidade: int):
     if not configuracao.gemini_api_key:
         raise IAIndisponivel("Chave da API não configurada!")
     if quantidade > 10 or quantidade < 1:
@@ -81,15 +83,23 @@ def gerar_questoes(material: MaterialRead, dificuldade: Dificuldade, quantidade:
 
     if not questoes_geradas:
         raise IAErro("A IA não retornou questões. Tente novamente!")
-   
-    return [
-        Questao(
-            id=i+1,
-            enunciado=q.enunciado,
-            alternativas=q.alternativas,
-            correta=q.correta,
-            justificativa=q.justificativa,
-            dificuldade=dificuldade,
-        )
-        for i, q in enumerate(questoes_geradas)
-    ]
+
+    questoes = []
+
+    for i, q in enumerate(questoes_geradas):
+        questao = Questao(
+                    enunciado=q.enunciado,
+                    alternativas=q.alternativas,
+                    correta=q.correta,
+                    justificativa=q.justificativa,
+                    dificuldade=dificuldade,
+                )
+
+        adicionar_questaoIA(session, QuestaoCreate(
+                    **questao.model_dump(),
+                    material_id = material.id
+        ))
+        
+        questoes.append(questao)
+
+    return questoes

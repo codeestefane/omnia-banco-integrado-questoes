@@ -1,5 +1,5 @@
 export type Questao = {
-    id: string;
+    // id: string;
     numero: number;
     enunciado: string;
     alternativas: string[];
