@@ -43,7 +43,7 @@ def obter(session: SessionDep, material_id: int):
     if questoes is None: raise HTTPException(status_code=404, detail="Não foram geradas questões para esse material!")
     return questoes
 
-@router_questoes.post("/questoes", response_model=QuestaoCreate)
+@router_questoes.post("/questoes-gerar", response_model=QuestaoCreate)
 def adicionar(session: SessionDep, nova_questao: QuestaoCreate):
     try:
         questao_cadastrada = adicionar_questaoIA(session, nova_questao)
