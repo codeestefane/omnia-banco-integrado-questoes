@@ -26,8 +26,8 @@ export default function ProvaConteudo ({prova, onFechar}: Props){
                         
                         {!mostrarGabarito ? (
                             <>
-                            {prova.questoes.map((q) => (
-                                <div key={q.id} className="questao">
+                            {prova.questoes.map((q, i) => (
+                                <div key={i} className="questao">
                                     <p><b>Questão {q.numero} - </b>{q.enunciado}</p>
                                     <ul className="alternativas">
                                         {q.alternativas.map((alt, i) => (
@@ -47,7 +47,7 @@ export default function ProvaConteudo ({prova, onFechar}: Props){
                             <>
                             <div className="gabarito">
                                 {prova.questoes.map((q) => (
-                                    <p key={q.id}><b>Questão {q.numero} - </b>Resposta {LETRAS[q.correta]}</p>
+                                    <p key={q.numero}><b>Questão {q.numero} - </b>Resposta {LETRAS[q.correta]}</p>
                                 ))}
                             </div>
 
