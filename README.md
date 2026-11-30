@@ -13,7 +13,7 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 - exibe o conteúdo de estudo e um vídeo associado;
 - permite cadastro e autenticação de usuários com token JWT;
 - gera questões de múltipla escolha com o Google Gemini;
-- salva materiais, usuários e questões geradas em um banco SQLite;
+- salva materiais, usuários e questões geradas em um banco SQL configurável;
 - lista provas do ENEM por ano e área;
 - monta simulados aleatórios a partir das questões disponíveis na API pública do ENEM.
 
@@ -31,7 +31,7 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 
 - Python 3.11 ou superior;
 - FastAPI e Uvicorn;
-- SQLModel e SQLite;
+- SQLModel; SQLite por padrão e PostgreSQL quando configurado;
 - JWT com PyJWT e hashes de senha com pwdlib;
 - Google Gen AI SDK;
 - HTTPX para consulta à API do ENEM.
@@ -50,7 +50,7 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 .
 ├── backend/
 │   ├── app/
-│   │   ├── core/          # conexão e sessão do SQLite
+│   │   ├── core/          # engine e sessão do banco configurado
 │   │   ├── crud/          # operações de banco
 │   │   ├── models/        # tabelas SQLModel
 │   │   ├── routers/       # rotas da API
@@ -58,12 +58,10 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 │   │   ├── services/      # autenticação, Gemini e ENEM
 │   │   ├── config.py
 │   │   └── main.py
-│   ├── .env.example
 │   └── requirements.txt
 ├── frontend/
 │   ├── app/
 │   ├── public/
-│   ├── .env
 │   ├── package.json
 │   └── package-lock.json
 └── README.md
@@ -89,25 +87,32 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-copy .env.example .env
 ```
 
-Edite `backend/.env`:
+Configure as variáveis no mesmo terminal do backend:
 
-```env
-GEMINI_API_KEY=sua_chave_aqui
-GEMINI_MODEL=gemini-3.8-flash
-CORS_ORIGINS=http://localhost:3000
+```powershell
+$env:GEMINI_API_KEY = "sua_chave_aqui"
+$env:GEMINI_MODEL = "gemini-3.8-flash"
+$env:CORS_ORIGINS = "http://localhost:3000"
+$env:DATABASE_URL = "sqlite:///database.db"
+$env:SECRET_KEY = "uma_chave_longa_e_secreta"
+$env:ALGORITHM = "HS256"
+$env:ACCESS_TOKEN_EXPIRE_MINUTES = "60"
+```
 
-SECRET_KEY=uma_chave_longa_e_secreta
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
+Substitua os valores de exemplo. Use uma chave JWT longa e aleatória; `GEMINI_API_KEY` é necessária apenas para gerar questões.
+
+Esse endereço usa SQLite local. Para conectar a um PostgreSQL, substitua `DATABASE_URL` por:
+
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg2://usuario:senha@host:5432/banco"
 ```
 
 Para permitir outras origens do frontend, informe-as em `CORS_ORIGINS`, separadas por vírgula:
 
-```env
-CORS_ORIGINS=http://localhost:3000,https://seu-front.onrender.com
+```powershell
+$env:CORS_ORIGINS = "http://localhost:3000,https://seu-front.onrender.com"
 ```
 
 Inicie a API:
@@ -116,7 +121,7 @@ Inicie a API:
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Ao iniciar, o backend cria as tabelas no banco SQLite `backend/database.db`, caso ainda não existam.
+Ao iniciar, o backend cria as tabelas no banco selecionado por `DATABASE_URL`. Se a variável não for definida, usa SQLite e cria `database.db` em tempo de execução dentro do diretório `backend`; esse arquivo não faz parte da estrutura versionada do projeto. Um banco novo começa sem materiais: cadastre um material usando uma conta autenticada antes de gerar questões.
 
 - API: `http://localhost:8000`
 - Swagger: `http://localhost:8000/docs`
@@ -129,15 +134,15 @@ Em outro terminal:
 ```powershell
 cd frontend
 npm install
-npm run dev
 ```
 
 A interface fica disponível em `http://localhost:3000`.
 
-O endereço da API é definido pela variável `NEXT_PUBLIC_API_URL`. Para desenvolvimento local, crie `frontend/.env.local` com:
+O endereço da API é definido pela variável `NEXT_PUBLIC_API_URL`. Para desenvolvimento local, configure-a no terminal antes de iniciar o frontend:
 
-```env
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```powershell
+$env:NEXT_PUBLIC_API_URL = "http://127.0.0.1:8000"
+npm run dev
 ```
 
 ## Exemplos de uso
@@ -175,16 +180,29 @@ curl.exe http://localhost:8000/materiais/ `
   -H "Authorization: Bearer seu_token_aqui"
 ```
 
+### Cadastrar um material
+
+Use o token obtido no login. A resposta inclui o ID do material:
+
+```powershell
+curl.exe -X POST "http://localhost:8000/materiais/" `
+  -H "Authorization: Bearer seu_token_aqui" `
+  -H "Content-Type: application/json" `
+  -d '{"anoEscolar":"8º ano","disciplina":"Ciências","tema":"Ecossistemas","conteudo":"Texto do material didático.","videoUrl":""}'
+```
+
 ### Gerar questões
 
 Envie uma quantidade entre 1 e 10 e uma das dificuldades disponíveis:
 
 ```powershell
-curl.exe -X POST "http://localhost:8000/questoes?material_id=1" `
+curl.exe -X POST "http://localhost:8000/questoes?material_id=ID_DO_MATERIAL" `
   -H "Authorization: Bearer seu_token_aqui" `
   -H "Content-Type: application/json" `
   -d '{"dificuldade":"Médio","quantidade":5}'
 ```
+
+Substitua `ID_DO_MATERIAL` pelo ID retornado ao cadastrar o material.
 
 Valores válidos para `dificuldade`:
 
@@ -229,5 +247,5 @@ npm run build
 - sem a chave, o endpoint de geração retorna HTTP 503;
 - o limite diário da chave do Gemini pode produzir HTTP 429;
 - provas e questões do ENEM são obtidas da API pública [api.enem.dev](https://api.enem.dev/v1), portanto esses recursos dependem de conexão externa;
-- os dados locais são persistidos em `backend/database.db`;
-- a chave JWT e as demais configurações sensíveis devem permanecer no arquivo `.env`, não sendo enviadas ao repositório.
+- a persistência usa o banco selecionado por `DATABASE_URL` (SQLite por padrão; PostgreSQL se configurado);
+- não compartilhe nem versione chaves de API, segredos JWT ou outras credenciais.
