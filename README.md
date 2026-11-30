@@ -2,8 +2,8 @@
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
 ![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?logo=nextdotjs)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.162.5-009688?logo=fastapi)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165.0-009688?logo=fastapi)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python)
 
 O **Omnia** é uma plataforma educacional para apoiar a educação básica. A aplicação reúne materiais didáticos, autenticação de usuários, questões geradas por IA e consultas a provas e simulados do ENEM.
 
@@ -29,10 +29,10 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 
 ### Backend
 
-- Python 3.10 ou superior;
+- Python 3.11 ou superior;
 - FastAPI e Uvicorn;
 - SQLModel e SQLite;
-- JWT com python-jose/PyJWT;
+- JWT com PyJWT e hashes de senha com pwdlib;
 - Google Gen AI SDK;
 - HTTPX para consulta à API do ENEM.
 
@@ -58,7 +58,6 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 │   │   ├── services/      # autenticação, Gemini e ENEM
 │   │   ├── config.py
 │   │   └── main.py
-│   ├── database.db        # banco SQLite local
 │   ├── .env.example
 │   └── requirements.txt
 ├── frontend/
@@ -67,48 +66,17 @@ O **Omnia** é uma plataforma educacional para apoiar a educação básica. A ap
 │   ├── .env
 │   ├── package.json
 │   └── package-lock.json
-├── .gitignore
 └── README.md
 ```
 
-## API
-
-### Recursos principais
-
-| Método | Endpoint | Autenticação | Descrição |
-| --- | --- | --- | --- |
-| `GET` | `/` | Não | verifica se a API está ativa |
-| `POST` | `/cadastrar/` | Não | cadastra um usuário |
-| `POST` | `/token` | Não | autentica e devolve um token JWT |
-| `GET` | `/users/me/` | Sim | retorna o usuário autenticado |
-| `GET` | `/users/` | Sim | lista os usuários |
-| `GET` | `/users/{username}` | Sim | busca um usuário pelo nome |
-| `GET` | `/materiais/` | Sim | lista os materiais didáticos |
-| `POST` | `/materiais/` | Sim | cadastra um material |
-| `GET` | `/materiais/{material_id}` | Sim | obtém um material pelo ID |
-| `POST` | `/questoes?material_id={id}` | Sim | gera questões com IA |
-| `GET` | `/questoes` | Sim | lista as questões geradas |
-| `GET` | `/questoes/{material_id}` | Sim | lista questões de um material |
-| `POST` | `/questoes-gerar` | Sim | salva uma questão informada |
-| `GET` | `/provas/enem` | Não | lista provas disponíveis por ano e área |
-| `GET` | `/provas/enem/{ano}/{area}` | Não | busca uma prova específica |
-| `GET` | `/provas/enem/simulado?area={area}&quantidade={n}` | Não | gera um simulado |
-
-Áreas aceitas para provas e simulados:
-
-- `linguagens`
-- `ciencias-humanas`
-- `ciencias-natureza`
-- `matematica`
-
-A documentação interativa fica disponível em `/docs` e a documentação alternativa em `/redoc`.
+O backend oferece cadastro e login, consulta de materiais, geração de questões e acesso a provas e simulados do ENEM. Os endpoints e modelos de requisição podem ser consultados na documentação interativa do FastAPI em `/docs` ou `/redoc`.
 
 ## Como começar
 
 ### Requisitos
 
-- Python 3.10 ou superior;
-- Node.js 20 ou superior;
+- Python 3.11 ou superior;
+- Node.js 20.9 ou superior;
 - npm;
 - chave da API do Google Gemini para gerar questões.
 
@@ -136,7 +104,7 @@ ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 ```
 
-Para permitir outra origem do frontend, inclua-a em `CORS_ORIGINS`, separando os endereços por vírgula:
+Para permitir outras origens do frontend, informe-as em `CORS_ORIGINS`, separadas por vírgula:
 
 ```env
 CORS_ORIGINS=http://localhost:3000,https://seu-front.onrender.com
@@ -148,7 +116,7 @@ Inicie a API:
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Ao iniciar, o backend cria as tabelas no arquivo `backend/database.db`, caso elas ainda não existam.
+Ao iniciar, o backend cria as tabelas no banco SQLite `backend/database.db`, caso ainda não existam.
 
 - API: `http://localhost:8000`
 - Swagger: `http://localhost:8000/docs`
@@ -166,7 +134,7 @@ npm run dev
 
 A interface fica disponível em `http://localhost:3000`.
 
-O endereço da API é definido por `NEXT_PUBLIC_API_URL`. O projeto inclui um arquivo `.env` que aponta para a API publicada. Para desenvolvimento local, substitua o valor em `frontend/.env` por:
+O endereço da API é definido pela variável `NEXT_PUBLIC_API_URL`. Para desenvolvimento local, crie `frontend/.env.local` com:
 
 ```env
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
@@ -177,24 +145,24 @@ NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
 ### Verificar o estado da API
 
 ```powershell
-curl http://localhost:8000/
+curl.exe http://localhost:8000/
 ```
 
 ### Cadastrar e autenticar
 
 ```powershell
-curl -X POST "http://localhost:8000/cadastrar/" `
+curl.exe -X POST "http://localhost:8000/cadastrar/" `
   -H "Content-Type: application/json" `
-  -d '{\"username\":\"aluno\",\"email\":\"aluno@example.com\",\"full_name\":\"Aluno\",\"password\":\"senha123\"}'
+  -d '{"username":"aluno","email":"aluno@example.com","full_name":"Aluno","password":"senha123"}'
 ```
 
 ```powershell
-curl -X POST "http://localhost:8000/token" `
+curl.exe -X POST "http://localhost:8000/token" `
   -H "Content-Type: application/x-www-form-urlencoded" `
   -d "username=aluno&password=senha123"
 ```
 
-Use o valor `access_token` recebido no header das requisições autenticadas:
+Use o valor `access_token` recebido no header das requisições protegidas:
 
 ```text
 Authorization: Bearer seu_token_aqui
@@ -203,7 +171,7 @@ Authorization: Bearer seu_token_aqui
 ### Listar materiais
 
 ```powershell
-curl http://localhost:8000/materiais/ `
+curl.exe http://localhost:8000/materiais/ `
   -H "Authorization: Bearer seu_token_aqui"
 ```
 
@@ -212,10 +180,10 @@ curl http://localhost:8000/materiais/ `
 Envie uma quantidade entre 1 e 10 e uma das dificuldades disponíveis:
 
 ```powershell
-curl -X POST "http://localhost:8000/questoes?material_id=1" `
+curl.exe -X POST "http://localhost:8000/questoes?material_id=1" `
   -H "Authorization: Bearer seu_token_aqui" `
   -H "Content-Type: application/json" `
-  -d '{\"dificuldade\":\"Médio\",\"quantidade\":5}'
+  -d '{"dificuldade":"Médio","quantidade":5}'
 ```
 
 Valores válidos para `dificuldade`:
@@ -226,16 +194,16 @@ Valores válidos para `dificuldade`:
 
 Cada questão gerada contém enunciado, quatro alternativas, índice da resposta correta e justificativa.
 
-### Consultar uma prova do ENEM
+### Consultar provas e gerar simulados do ENEM
 
 ```powershell
-curl http://localhost:8000/provas/enem/2023/matematica
+curl.exe http://localhost:8000/provas/enem
 ```
 
 ### Gerar um simulado
 
 ```powershell
-curl "http://localhost:8000/provas/enem/simulado?area=linguagens&quantidade=10"
+curl.exe "http://localhost:8000/provas/enem/simulado?area=linguagens&quantidade=10"
 ```
 
 ## Validação
@@ -260,6 +228,6 @@ npm run build
 - a geração de questões exige `GEMINI_API_KEY`;
 - sem a chave, o endpoint de geração retorna HTTP 503;
 - o limite diário da chave do Gemini pode produzir HTTP 429;
-- as questões do ENEM são obtidas em tempo real da API pública [api.enem.dev](https://api.enem.dev/v1);
+- provas e questões do ENEM são obtidas da API pública [api.enem.dev](https://api.enem.dev/v1), portanto esses recursos dependem de conexão externa;
 - os dados locais são persistidos em `backend/database.db`;
 - a chave JWT e as demais configurações sensíveis devem permanecer no arquivo `.env`, não sendo enviadas ao repositório.
